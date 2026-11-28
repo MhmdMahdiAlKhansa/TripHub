@@ -181,7 +181,7 @@ export function AdminConsole({ locale, labels, slots, tabLabels, desks }: { loca
     VERIFIER: ['companies'],
     SUPPORT: ['reviews', 'featured', 'email'],
     FINANCE: ['payments', 'refunds', 'payouts', 'subs'],
-    ADMIN: ['companies', 'payments', 'refunds', 'payouts', 'subs', 'reviews', 'featured', 'email'],
+    ADMIN: ['companies', 'payments', 'refunds', 'payouts', 'subs', 'reviews', 'featured', 'email', 'staff'],
   };
   const nodeFor = (id: string): React.ReactNode => (id === 'companies' ? companiesNode : id === 'payments' ? paymentsNode : slots[id]);
   const tabs = (byRole[role] ?? []).filter((id) => id === 'companies' || id === 'payments' || has(id)).map((id) => make(id, nodeFor(id)));

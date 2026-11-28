@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { MonthCalendar } from './MonthCalendar';
 
 export interface StayLabels {
   title: string; checkIn: string; checkOut: string; guests: string; nights: string; night: string; weekendNights: string; cleaning: string; total: string;
   cta: string; working: string; needSignIn: string; signIn: string; taken: string; noneTaken: string; unavailable: string; available: string;
   minNights: string; maxGuests: string; times: string; reference: string; viewBookings: string; depositHeld: string; confirmed: string;
   emergencyName: string; emergencyPhone: string; contactPhone: string;
+  calendar: { previous: string; next: string; taken: string; selected: string; legendTaken: string; legendSelected: string; pickHint: string; crossesTaken: string };
   errors: Record<string, string>;
 }
 interface Calendar { rules: { maxGuests: number; minNights: number; checkInTime: string; checkOutTime: string }; unavailable: Array<{ from: string; to: string }>; today: string }
@@ -124,14 +126,24 @@ export function StayWidget({ locale, listingId, labels }: { locale: string; list
         </p>
       ) : null}
       {cal ? (
-        <details className="text-sm">
-          <summary className="cursor-pointer font-semibold">{labels.taken}</summary>
-          {cal.unavailable.length === 0 ? <p className="text-[var(--muted)]">{labels.noneTaken}</p> : (
-            <ul className="mt-1 space-y-0.5">
-              {cal.unavailable.map((u) => <li key={`${u.from}-${u.to}`}>{fmtDay(u.from)} → {fmtDay(u.to)}</li>)}
-            </ul>
-          )}
-        </details>
+        <div className="space-y-1">
+          <p className="text-sm text-[var(--muted)]">{labels.calendar.pickHint}</p>
+          <MonthCalendar
+            locale={locale}
+            ranges={cal.unavailable}
+            today={today}
+            checkIn={checkIn || undefined}
+            checkOut={checkOut || undefined}
+            months={1}
+            labels={labels.calendar}
+            onPick={(d) => {
+              if (!checkIn || checkOut || d <= checkIn) { setCheckIn(d); setCheckOut(''); return; }
+              const crosses = cal.unavailable.some((u) => u.from < d && u.to > checkIn);
+              if (crosses) { setCheckIn(d); setCheckOut(''); setError(labels.calendar.crossesTaken); return; }
+              setCheckOut(d);
+            }}
+          />
+        </div>
       ) : null}
       {quote ? (
         <dl className="space-y-1 rounded-xl bg-[var(--surface-2)] p-3 text-sm">

@@ -227,6 +227,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                   available: t('stay.available'), minNights: t('stay.minNights'), maxGuests: t('stay.maxGuests'), times: t('stay.times'), reference: t('book.reference'),
                   viewBookings: t('book.viewBookings'), depositHeld: t('stay.depositHeld'), confirmed: t('stay.confirmed'),
                   emergencyName: t('book.emergencyName'), emergencyPhone: t('book.emergencyPhone'), contactPhone: t('stay.contactPhone'),
+                  calendar: { previous: t('cal.previous'), next: t('cal.next'), taken: t('cal.taken'), selected: t('cal.selected'), legendTaken: t('cal.legendTaken'), legendSelected: t('cal.legendSelected'), pickHint: t('cal.pickHint'), crossesTaken: t('cal.crossesTaken') },
                   errors: Object.fromEntries(['dates_unavailable', 'below_min_nights', 'too_many_guests', 'too_many_nights', 'check_in_in_past', 'check_out_before_check_in', 'too_far_ahead', 'invalid_guests', 'business_not_accepting_bookings', 'generic'].map((c) => [c, t(`stay.err.${c}` as MessageKey)])),
                 }}
               />

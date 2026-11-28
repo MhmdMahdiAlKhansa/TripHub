@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { AdminQueue, type QueueConfig, type QueueLabels } from '../../../components/AdminQueue';
 import { AdminConsole } from '../../../components/AdminConsole';
-import { EmailHealthPanel, FeaturedPanel, type StaffPanelLabels } from '../../../components/StaffPanels';
+import { EmailHealthPanel, FeaturedPanel, StaffAdminPanel, type StaffPanelLabels } from '../../../components/StaffPanels';
 import { isLocale } from '../../../i18n/locale';
 import { createT, type MessageKey } from '../../../i18n/messages';
 
@@ -65,7 +65,7 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
           stepUpTitle: t('adm.stepUp'), password: t('sec.password'), code: t('auth.code'), stepUpCta: t('adm.stepUpCta'),
         }}
       desks={{ VERIFIER: desk('verifier', '#6a4fd8'), SUPPORT: desk('support', '#1fa3b8'), FINANCE: desk('finance', '#2c8f6a'), ADMIN: desk('admin', '#0a6fd8') }}
-      tabLabels={{ companies: t('desk.tab.companies'), payments: t('desk.tab.payments'), refunds: t('desk.tab.refunds'), payouts: t('desk.tab.payouts'), subs: t('desk.tab.subs'), reviews: t('desk.tab.reviews'), featured: t('desk.tab.featured'), email: t('desk.tab.email') }}
+      tabLabels={{ companies: t('desk.tab.companies'), payments: t('desk.tab.payments'), refunds: t('desk.tab.refunds'), payouts: t('desk.tab.payouts'), subs: t('desk.tab.subs'), reviews: t('desk.tab.reviews'), featured: t('desk.tab.featured'), email: t('desk.tab.email'), staff: t('desk.tab.staff') }}
       slots={{
         refunds: <>{q(0)}{q(1)}</>,
         payouts: <>{q(2)}{q(3)}</>,
@@ -73,6 +73,17 @@ export default async function Admin({ params }: { params: Promise<{ locale: stri
         reviews: q(5),
         featured: <FeaturedPanel labels={panel} />,
         email: <EmailHealthPanel labels={panel} />,
+        staff: (
+          <StaffAdminPanel
+            labels={{
+              title: t('staff.title'), note: t('staff.note'), email: t('auth.email'), role: t('staff.role'), save: t('staff.save'), working: t('auth.working'), saved: t('staff.saved'),
+              twoStepOn: t('staff.twoStepOn'), twoStepOff: t('staff.twoStepOff'), none: t('staff.none'), error: t('sec.error'),
+              roles: { SUPPORT: t('staff.role.SUPPORT'), VERIFIER: t('staff.role.VERIFIER'), FINANCE: t('staff.role.FINANCE'), ADMIN: t('staff.role.ADMIN'), NONE: t('staff.role.NONE') },
+              errors: { cannot_demote_self: t('staff.err.self'), user_not_found: t('staff.err.notFound') },
+              stepUpTitle: t('adm.stepUp'), password: t('sec.password'), code: t('auth.code'), stepUpCta: t('adm.stepUpCta'),
+            }}
+          />
+        ),
       }}
     />
   );

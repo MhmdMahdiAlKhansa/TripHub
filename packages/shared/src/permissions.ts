@@ -77,6 +77,7 @@ export const PLATFORM_PERMISSIONS = [
   'review.moderate',
   'content.manage',
   'fx.manage',
+  'staff.manage',
   'ledger.view',
 ] as const;
 export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];
@@ -86,7 +87,7 @@ export const PLATFORM_ROLE_PERMISSIONS: Record<PlatformRole, readonly PlatformPe
   SUPPORT: ['company.review.view', 'email.view', 'review.moderate', 'content.manage'],
   VERIFIER: ['company.review.view', 'company.review'],
   FINANCE: ['payment.view', 'payment.verify', 'refund.view', 'refund.decide', 'subscription.view', 'subscription.manage', 'payout.view', 'payout.manage', 'fx.manage', 'ledger.view'],
-  ADMIN: ['company.review.view', 'email.view', 'company.review', 'payment.view', 'refund.view', 'subscription.view', 'payout.view', 'review.moderate', 'content.manage', 'fx.manage', 'ledger.view'],
+  ADMIN: ['company.review.view', 'email.view', 'staff.manage', 'company.review', 'payment.view', 'refund.view', 'subscription.view', 'payout.view', 'review.moderate', 'content.manage', 'fx.manage', 'ledger.view'],
 };
 
 export function platformCan(role: PlatformRole, permission: PlatformPermission): boolean {

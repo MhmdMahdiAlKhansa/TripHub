@@ -67,3 +67,43 @@ test('an ordinary customer is told the staff area is not for them', async ({ pag
   await expect(page.getByText('This area is for TripHub staff only.')).toBeVisible();
   expect((await page.request.get('/api/v1/admin/payments')).status()).toBe(404);
 });
+
+test('an administrator gives and removes a staff role from the Staff tab, confirming with password and code', async ({ page }) => {
+  test.setTimeout(150_000);
+  const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'), digits: 6, period: 30 });
+  // A fresh, verified account to promote.
+  const email = `e2e-staff-target-${Date.now()}@example.test`;
+  const req = page.request;
+  await req.post('/api/v1/auth/register', { data: { email, password: PASSWORD } });
+  const mails = ((await (await req.get('/api/v1/dev/mailbox')).json()) as { mails: Array<{ to: string; template: string; link: string }> }).mails;
+  await req.post('/api/v1/auth/verify-email', { data: { token: new URL(mails.find((m) => m.to === email && m.template === 'verify-email')!.link).searchParams.get('token') } });
+
+  await page.goto('/en/login');
+  await page.getByLabel('Email').fill('admin@demo.triphub.test');
+  await page.getByLabel('Password').fill('Demo-Password-123!');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByLabel('Authentication code').fill(totp.generate());
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/en\/admin/);
+  await page.getByRole('tab', { name: 'Staff' }).click();
+  await expect(page.getByText('admin@demo.triphub.test')).toBeVisible();
+
+  const add = page.locator('form').filter({ has: page.getByRole('button', { name: 'Give role' }) });
+  await add.getByLabel('Email').fill(email);
+  await add.getByLabel('Role').selectOption('VERIFIER');
+  await add.getByRole('button', { name: 'Give role' }).click();
+  // Sensitive: if the sign-in is not recent, the page asks for the password and a fresh code first
+  // (a code works once per 30-second step).
+  const confirm = page.getByText('Confirm it is you');
+  if (await confirm.isVisible({ timeout: 3000 }).catch(() => false)) {
+    await page.waitForTimeout(31_000);
+    await page.getByLabel(/password/i).last().fill('Demo-Password-123!');
+    await page.getByLabel('Authentication code').fill(totp.generate());
+    await page.getByRole('button', { name: 'Confirm' }).click();
+  }
+  await expect(page.getByRole('status')).toContainText('Saved');
+  const row = page.getByRole('listitem').filter({ hasText: email });
+  await expect(row).toContainText('Verifier');
+  await row.getByLabel('Role').selectOption('NONE');
+  await expect(page.getByRole('listitem').filter({ hasText: email })).toHaveCount(0);
+});

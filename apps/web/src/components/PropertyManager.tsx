@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { MonthCalendar } from './MonthCalendar';
 
 const AMENITIES = ['wifi', 'parking', 'heating', 'fireplace', 'air_conditioning', 'kitchen', 'bbq', 'garden', 'pool', 'mountain_view', 'sea_view', 'hot_water_24h', 'generator', 'pets_allowed', 'breakfast', 'hiking_trail_access'] as const;
 const TYPES = ['chalet', 'guesthouse', 'cabin', 'villa', 'apartment', 'room', 'campsite'] as const;
@@ -33,6 +34,7 @@ export interface PropertyLabels {
   photos: string; addPhoto: string; photoAlt: string; removePhoto: string; photoNote: string;
   checklist: string; checkVerified: string; checkPlan: string; checkPrice: string; checkPhoto: string; openProfile: string;
   missingNames: Record<string, string>; errors: Record<string, string>; bookingStatuses: Record<string, string>;
+  monthLabels: { previous: string; next: string; taken: string; selected: string; legendTaken: string; legendSelected: string };
 }
 
 type Result = { ok: boolean; status: number; json: { code?: string; missing?: string[]; issues?: Array<{ path: string; message: string }>; max?: number } & Record<string, unknown> };
@@ -279,6 +281,8 @@ export function PropertyManager({ locale, companyId, labels }: { locale: string;
 
                   <div className="space-y-2 rounded-xl border border-[var(--border)] p-3">
                     <p className="font-semibold">{labels.calendar}</p>
+                    <MonthCalendar locale={locale} today={today} months={1} labels={labels.monthLabels}
+                      ranges={(entries[p.id] ?? []).map((en) => ({ from: en.from, to: en.to, kind: en.kind === 'BLOCK' ? 'blocked' as const : 'taken' as const }))} />
                     {(entries[p.id] ?? []).length === 0 ? <p className="text-sm text-[var(--muted)]">{labels.calendarEmpty}</p> : (
                       <ul className="space-y-2 text-sm">
                         {(entries[p.id] ?? []).map((en) => (

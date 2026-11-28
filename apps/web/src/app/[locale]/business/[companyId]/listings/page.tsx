@@ -76,6 +76,7 @@ function propertyLabels(t: ReturnType<typeof createT>) {
     checkPlan: k('lst.checkPlan'), checkPrice: k('prop.checkPrice'), checkPhoto: k('lst.checkPhoto'), openProfile: k('lst.openProfile'),
     missingNames: { ...Object.fromEntries(MISSING.map((m) => [m, k(`lst.missing.${m}`)])), meetingPoint: k('prop.where'), rates: k('prop.night') },
     errors: Object.fromEntries(PROP_ERRORS.map((e) => [e, k(`lst.err.${e}`)])),
+    monthLabels: { previous: k('cal.previous'), next: k('cal.next'), taken: k('cal.taken'), selected: k('cal.selected'), legendTaken: k('cal.legendTakenHost'), legendSelected: k('cal.legendSelected') },
     bookingStatuses: Object.fromEntries(['HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'EXPIRED'].map((s) => [s, k(`status.${s}`)])),
   };
 }

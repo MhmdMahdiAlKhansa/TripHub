@@ -24,7 +24,11 @@ test('a traveller finds a stay near a hike, sees the price for their nights, and
   await expect(page).toHaveURL(/\/en\/profile/);
   await page.goto(propertyUrl);
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
-  const start = 200 + Math.floor(Math.random() * 120); // far ahead and random, so repeated runs do not collide
+  // Find two free nights far ahead (earlier runs on the same database may have booked some).
+  const id = propertyUrl.split('/').pop()!;
+  const cal = (await (await page.request.get(`/api/v1/public/listings/${id}/stay-calendar?from=${day(200)}&to=${day(330)}`)).json()) as { unavailable: Array<{ from: string; to: string }> };
+  let start = 200 + Math.floor(Math.random() * 60);
+  while (cal.unavailable.some((u) => u.from < day(start + 3) && u.to > day(start - 1))) start += 1;
   await page.getByLabel('Check-in').fill(day(start));
   await page.getByLabel('Check-out').fill(day(start + 2));
   await page.getByRole('spinbutton', { name: /^Guests/ }).fill('3');
@@ -79,4 +83,18 @@ test('signing up as a host creates a property business', async ({ page, request 
   await page.getByLabel('Password').fill('a-long-e2e-password-1');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Your property business' })).toBeVisible();
+});
+
+test('dates can be picked on the month calendar; taken nights cannot be chosen through', async ({ page }) => {
+  const res = await page.request.get('/api/v1/public/listings?category=stays&limit=20');
+  const douma = ((await res.json()) as { listings: Array<{ id: string; title: string }> }).listings.find((l) => l.title.includes('Douma'))!;
+  await page.goto(`/en/listings/${douma.id}`);
+  const next = page.getByRole('button', { name: 'Next month' });
+  for (let i = 0; i < 3; i++) await next.click(); // three months ahead: clear of other tests' bookings
+  const grid = page.getByRole('grid').first();
+  await grid.getByRole('gridcell', { name: /\b8 / }).first().click();
+  await grid.getByRole('gridcell', { name: /\b10 / }).first().click();
+  await expect(page.getByText(/^2 nights/)).toBeVisible();
+  await expect(page.getByLabel('Check-in')).toHaveValue(/-08$/);
+  await expect(page.getByLabel('Check-out')).toHaveValue(/-10$/);
 });
