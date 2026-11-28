@@ -7,7 +7,8 @@ test('a business owner signs in, sees plan and bookings, and creates a priced-fr
   await page.getByLabel('Password').fill('Demo-Password-123!');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/en\/business/); // a business member lands in the business workspace
-
+  // With one business the owner lands straight in it; with several, on the list. Open it from the list either way.
+  await page.goto('/en/business');
   await page.getByRole('listitem').filter({ hasText: 'Cedar Trails Lebanon' }).getByRole('link', { name: 'Open' }).click();
   await expect(page.getByRole('heading', { name: 'Subscription' })).toBeVisible();
   await expect(page.getByText(/PRO.*Active/)).toBeVisible(); // the showcase operator is on a paid plan

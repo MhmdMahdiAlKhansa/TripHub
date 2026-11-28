@@ -5,7 +5,7 @@ const PASSWORD = 'a-long-roles-password-1';
 
 function sql(statement: string) {
   if (process.env.E2E_DATABASE_URL) execFileSync('psql', [process.env.E2E_DATABASE_URL, '-c', statement], { stdio: 'pipe' });
-  else execFileSync('docker', ['exec', process.env.PG_CONTAINER ?? 'triphub-postgres-1', 'psql', '-U', 'triphub', '-d', 'triphub', '-c', statement], { stdio: 'pipe' });
+  else execFileSync('docker', ['exec', process.env.PG_CONTAINER ?? 'triphub-postgres-1', 'psql', '-U', 'triphub', '-d', process.env.PG_DB ?? 'triphub', '-c', statement], { stdio: 'pipe' });
 }
 
 async function signUpAndVerify(page: import('@playwright/test').Page, request: import('@playwright/test').APIRequestContext, email: string) {

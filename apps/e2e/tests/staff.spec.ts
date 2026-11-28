@@ -11,7 +11,7 @@ function grantRole(email: string, role: string) {
   if (process.env.E2E_DATABASE_URL) {
     execFileSync('psql', [process.env.E2E_DATABASE_URL, '-c', sql], { stdio: 'pipe' }); // CI: a plain Postgres service
   } else {
-    execFileSync('docker', ['exec', process.env.PG_CONTAINER ?? 'triphub-postgres-1', 'psql', '-U', 'triphub', '-d', 'triphub', '-c', sql], { stdio: 'pipe' });
+    execFileSync('docker', ['exec', process.env.PG_CONTAINER ?? 'triphub-postgres-1', 'psql', '-U', 'triphub', '-d', process.env.PG_DB ?? 'triphub', '-c', sql], { stdio: 'pipe' });
   }
 }
 

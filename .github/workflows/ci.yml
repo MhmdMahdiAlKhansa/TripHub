@@ -1,5 +1,4 @@
 name: ci
-# NOTE: this workflow has never been run on GitHub. The commands match what was run locally.
 on: [push, pull_request]
 
 env:
@@ -66,7 +65,9 @@ jobs:
       - run: pnpm --filter @triphub/e2e exec playwright install --with-deps chromium
       - name: start API and web
         run: |
-          pnpm --filter @triphub/api start > api.log 2>&1 &
+          # The browser suite signs in many times from one address; the per-IP sign-in limit (correct in production)
+          # would make later tests fail with 429. RATE_LIMIT_DISABLED is refused when NODE_ENV=production.
+          RATE_LIMIT_DISABLED=1 pnpm --filter @triphub/api start > api.log 2>&1 &
           pnpm --filter @triphub/web start > web.log 2>&1 &
           npx --yes wait-on http://localhost:4000/api/v1/health/ready http://localhost:3000/en --timeout 120000
       - run: pnpm --filter @triphub/e2e e2e
